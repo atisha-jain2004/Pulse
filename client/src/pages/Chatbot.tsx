@@ -76,12 +76,26 @@ export default function Chatbot() {
   const [userData, setUserData] = useState<Record<string, string>>({});
   const [isStarted, setIsStarted] = useState(false);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
+  const [avatarState, setAvatarState] = useState<'hello' | 'default' | 'thinking' | 'thums-up'>('hello');
   const chatEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    // Initial hello state -> default after 4s
+    const timer = setTimeout(() => {
+      if (avatarState === 'hello') setAvatarState('default');
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [avatarState]);
+
   const scrollToBottom = () => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
   };
 
   useEffect(() => {
@@ -103,6 +117,7 @@ export default function Chatbot() {
 
   const addBotMessage = (text: string, options?: string[], plan?: Plan | null) => {
     setIsTyping(true);
+    setAvatarState('thinking');
     setTimeout(() => {
       setMessages((prev) => [
         ...prev,
@@ -116,6 +131,8 @@ export default function Chatbot() {
         },
       ]);
       setIsTyping(false);
+      setAvatarState('thums-up');
+      setTimeout(() => setAvatarState('default'), 3000);
     }, 800 + Math.random() * 400);
   };
 
@@ -123,7 +140,7 @@ export default function Chatbot() {
     setIsStarted(true);
     const step = STEPS[0];
     addBotMessage(
-      `Hey there! 👋 I'm your Pulse AI Coach. ${step.question}`,
+      `Hey there! 👋 I'm Durin. ${step.question}`,
       step.options
     );
   };
@@ -183,6 +200,7 @@ export default function Chatbot() {
 
   const generatePlan = async (data: Record<string, string>) => {
     setIsTyping(true);
+    setAvatarState('thinking');
     try {
       const response = await fetch(`${API_BASE}/generate-plan`, {
         method: 'POST',
@@ -211,7 +229,10 @@ export default function Chatbot() {
           plan,
         },
       ]);
+      setAvatarState('thums-up');
+      setTimeout(() => setAvatarState('default'), 4000);
     } catch (error) {
+      setAvatarState('default');
       setMessages((prev) => [
         ...prev,
         {
@@ -254,6 +275,7 @@ export default function Chatbot() {
     setUserData({});
     setIsStarted(false);
     setIsTyping(false);
+    setAvatarState('hello');
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -270,10 +292,10 @@ export default function Chatbot() {
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <TopBar onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
 
-      <main className="lg:ml-64 pt-20">
-        <div className="p-6 md:p-12 max-w-5xl mx-auto">
+      <main className="lg:ml-64 pt-16 md:pt-20">
+        <div className="p-4 md:p-12 max-w-7xl mx-auto flex flex-col lg:flex-row gap-4 lg:gap-8 h-[calc(100vh-5rem)] md:h-[calc(100vh-8rem)] min-h-[500px]">
           {/* Chat Container */}
-          <div className="bg-surface-container border border-outline flex flex-col" style={{ height: 'calc(100vh - 8rem)', minHeight: '400px' }}>
+          <div className="bg-surface-container border border-outline flex flex-col flex-1 lg:max-w-3xl lg:w-3/5 order-2 lg:order-1 rounded-2xl md:rounded-3xl overflow-hidden min-h-0">
             {/* Chat Header */}
             <div className="px-8 py-5 border-b border-outline flex items-center justify-between bg-surface-low/50">
               <div className="flex items-center gap-4">
@@ -283,7 +305,7 @@ export default function Chatbot() {
                 </div>
                 <div>
                   <h2 className="font-headline text-sm font-black uppercase tracking-[0.2em] text-on-surface">
-                    Pulse AI Coach
+                    Durin
                   </h2>
                   <p className="text-[9px] text-on-surface-variant font-bold uppercase tracking-widest">
                     Diet & Workout Generator
@@ -326,7 +348,7 @@ export default function Chatbot() {
                     />
                   </div>
                   <h3 className="font-headline text-3xl md:text-4xl font-black uppercase italic tracking-tighter text-on-surface mb-4">
-                    AI Coach
+                    Durin
                   </h3>
                   <p className="text-sm text-on-surface-variant font-light leading-relaxed max-w-md mb-10">
                     Get a personalized diet and workout plan tailored to your body, goals, and lifestyle.
@@ -377,8 +399,8 @@ export default function Chatbot() {
                         <div className={`max-w-[80%] ${msg.role === 'user' ? 'order-1' : ''}`}>
                           <div
                             className={`px-5 py-4 text-sm leading-relaxed ${msg.role === 'user'
-                                ? 'bg-primary text-on-primary font-medium'
-                                : 'bg-surface-low border border-outline text-on-surface font-light'
+                              ? 'bg-primary text-on-primary font-medium'
+                              : 'bg-surface-low border border-outline text-on-surface font-light'
                               }`}
                           >
                             {msg.text}
@@ -504,6 +526,41 @@ export default function Chatbot() {
               </div>
             )}
           </div>
+
+          {/* Character View */}
+          <div className="flex flex-col items-center justify-center relative bg-surface-low/30 border border-outline rounded-2xl lg:rounded-3xl overflow-hidden p-4 lg:p-6 lg:w-2/5 h-48 lg:h-auto shrink-0 order-1 lg:order-2">
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={avatarState}
+                initial={{ opacity: 0, scale: 0.95, y: 5 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 1.05, y: -5 }}
+                transition={{ duration: 0.3 }}
+                src={`/assets/chatbot/${avatarState}.png`}
+                alt={`Durin - ${avatarState}`}
+                className="w-full h-full object-contain max-h-[75vh] drop-shadow-2xl"
+              />
+            </AnimatePresence>
+
+            <div className="absolute bottom-4 lg:bottom-12 left-0 right-0 text-center z-10 px-4 lg:px-8">
+              <motion.div
+                key={avatarState + "text"}
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-surface-container/90 backdrop-blur-xl px-4 py-2 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl border border-outline/50 shadow-2xl inline-block"
+              >
+                <p className="font-headline text-[10px] lg:text-xs font-black uppercase tracking-[0.2em] text-on-surface">
+                  {avatarState === 'hello' && "Hi! I'm Durin 👋"}
+                  {avatarState === 'thinking' && "Hmm, analyzing..."}
+                  {avatarState === 'thums-up' && "Perfect! Got it. 👍"}
+                  {avatarState === 'default' && "Ready when you are"}
+                </p>
+              </motion.div>
+            </div>
+            {/* Background ambient light */}
+            <div className="absolute inset-0 bg-primary/5 blur-[80px] lg:blur-[120px] rounded-full pointer-events-none -z-10 animate-pulse" />
+          </div>
+
         </div>
 
         <Footer />

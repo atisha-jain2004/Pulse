@@ -1,0 +1,4 @@
+ok chat im working deeply on chatbot the chatbot section i want to make it humanize/personality i have generated the bots avatar and character that will act according to instructions like when i go to the page it should do hello posture after some time if becomes default when i type anything and send it it should make a thinking pose and when it gets the answer it should do thums up pose i have provided all the related images in the client public asset chatbot folder
+it will automatically create the diet, workout, goal tracking everything based on the given information of show the bots character on the specific suitable part on the page wherever you think will fit and make it react based on the states im also giving you the api key its provided by GROQ and we will use llama scout 4 model
+
+GROQ_API_KEY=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

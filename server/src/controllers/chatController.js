@@ -46,7 +46,7 @@ export async function handleChatMessage(req, res) {
 
     const response = await withTimeout(
       groq.chat.completions.create({
-        model: "meta-llama/llama-4-scout-17b-16e-instruct",
+        model: "llama-3.3-70b-versatile",
         messages,
         max_tokens: 1024,
         temperature: 0.7,
@@ -109,7 +109,7 @@ export async function generatePlan(req, res) {
       });
     }
 
-    const prompt = `You are Pulse AI Coach, a professional fitness and nutrition expert.
+    const prompt = `You are Durin, a professional fitness and nutrition expert.
 Based on the following user profile, generate a personalized daily diet plan and workout plan.
 
 User Profile:
@@ -142,7 +142,7 @@ Respond in this exact JSON format (no markdown, just raw JSON):
 
     const response = await withTimeout(
       groq.chat.completions.create({
-        model: "meta-llama/llama-4-scout-17b-16e-instruct",
+        model: "llama-3.3-70b-versatile",
         messages: [{ role: "user", content: prompt }],
       }),
       15000

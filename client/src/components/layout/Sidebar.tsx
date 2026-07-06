@@ -1,15 +1,16 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  Dumbbell, 
-  Utensils, 
-  TrendingUp, 
-  User, 
+import {
+  LayoutDashboard,
+  Dumbbell,
+  Utensils,
+  TrendingUp,
+  User,
   Award,
   X,
   Calculator,
-  Bot
+  Bot,
+  ShoppingBag
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -19,7 +20,8 @@ const navItems = [
   { name: 'Nutrition', icon: Utensils, path: '/nutrition' },
   { name: 'Progress', icon: TrendingUp, path: '/progress' },
   { name: 'BMI Calc', icon: Calculator, path: '/bmi' },
-  { name: 'AI Coach', icon: Bot, path: '/chatbot' },
+  { name: 'Products', icon: ShoppingBag, path: '/products' },
+  { name: 'Durin', icon: Bot, path: '/chatbot' },
   { name: 'Profile', icon: User, path: '/profile' },
 ];
 
@@ -35,7 +37,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     <>
       {/* Mobile overlay */}
       {isOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[55] lg:hidden"
           onClick={onClose}
         />
@@ -53,7 +55,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <p className="text-[10px] tracking-[0.3em] uppercase text-on-surface-variant font-bold mt-1">Performance</p>
           </Link>
           {/* Close button for mobile */}
-          <button 
+          <button
             onClick={onClose}
             className="lg:hidden p-2 text-on-surface-variant hover:text-on-surface transition-colors"
           >
@@ -71,8 +73,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 onClick={onClose}
                 className={cn(
                   "flex items-center gap-4 px-8 py-4 transition-all duration-300 group relative",
-                  isActive 
-                    ? "text-primary border-r-4 border-primary bg-gradient-to-r from-primary/10 to-transparent" 
+                  isActive
+                    ? "text-primary border-r-4 border-primary bg-gradient-to-r from-primary/10 to-transparent"
                     : "text-on-surface-variant hover:text-on-surface hover:bg-surface-highest/50"
                 )}
               >
